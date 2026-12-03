@@ -71,14 +71,14 @@ header .brand img{width:clamp(34px,3.55vw,49px);height:clamp(34px,3.55vw,49px)}
 @media(prefers-reduced-motion:reduce){.detail>img,.detail>video,.service-list button img{animation:none;}}
 
 /* Particle identity — replaces the old CSS cube without touching the ribbon. */
-.orb.particle-orb{width:116px;height:104px;padding:0;position:relative;perspective:none;isolation:isolate;flex-shrink:0;}
+.orb.particle-orb{width:150px;height:128px;padding:0;position:relative;perspective:none;isolation:isolate;flex-shrink:0;}
 #brand-particles{display:block;width:100%;height:100%;pointer-events:none;}
 .particle-fallback{width:48%;height:48%;object-fit:contain;position:absolute;inset:26%;pointer-events:none;}
 .particle-orb.ready .particle-fallback{display:none}
 .particle-orb:focus-visible{outline-offset:1px;border-radius:50%}
-@media(max-width:620px){.orb.particle-orb,.vertical .orb.particle-orb{display:grid;width:46px;height:46px;}}
+@media(max-width:620px){.orb.particle-orb,.vertical .orb.particle-orb{display:grid;width:50px;height:50px;}}
 @media(max-width:370px){.vertical .orb.particle-orb{display:none}}
-@media(max-height:510px) and (min-width:621px){.orb.particle-orb{display:grid;width:74px;height:66px}}
+@media(max-height:510px) and (min-width:621px){.orb.particle-orb{display:grid;width:88px;height:78px}}
 </style></head><body><main id="stage"><header><button class="brand" id="home" aria-label="Rawnak Events home"><img src="assets/media-01.png" alt=""><span class="word">Rawnak<small>EVENTS</small></span></button><div class="social"><span>EGYPT</span><span>/</span><a href="https://rawnakgroup.com/" target="_blank" rel="noopener">RAWNAK GROUP ↗</a></div><nav class="nav"><button data-panel="services" data-en="Worlds 10" data-ar="الخدمات ١٠">Worlds 10</button><button class="hide-mobile" data-panel="about" data-en="Our story" data-ar="عن رونق">Our story</button><button class="hide-mobile" data-panel="request" data-en="Contact" data-ar="تواصل">Contact</button><button class="lang" id="lang">AR</button><button class="cta" data-panel="request" data-en="[ Find a gift ]" data-ar="[ اختار هدية ]">[ Find a gift ]</button></nav></header><div class="top-label micro" data-en="01 — 07 / FEATURED WORLDS" data-ar="٠١ — ٠٧ / العوالم المميزة">01 — 07 / FEATURED WORLDS</div><div class="scene" id="scene"><canvas id="ribbon" tabindex="0" aria-label="Explore services, use arrow keys, scroll or drag"></canvas><div id="react-root"></div></div><div class="bottom"><div class="intro"><div class="micro" data-en="PERSONALISED GIFTS · FOR EVERY PASSION" data-ar="هدايا مخصصة لكل شغف واهتمام">PERSONALISED GIFTS · FOR EVERY PASSION</div><h1><span style="color:inherit" data-en="Anything can be a gift." data-ar="أي شيء ممكن يكون هدية.">Anything can be a gift.</span><br><span data-en="It’s all about who it’s for." data-ar="المهم تكون للشخص المناسب.">It’s all about who it’s for.</span></h1></div><div class="center"><button class="orb particle-orb" data-panel="about" aria-label="About Rawnak"><canvas id="brand-particles" aria-hidden="true"></canvas><img class="particle-fallback" src="assets/media-01.png" alt=""></button><div><button class="active-service" id="currentService" aria-label="Open current service">THE ATHLETE ↗</button><div class="index" id="index">01 / 07</div><div class="track"><i id="indicator" style="left:0"></i></div></div></div><div class="control"><div class="buttons"><button id="pause" aria-label="Pause automatic movement" title="Pause automatic movement">Ⅱ</button><button id="prev" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button></div><div class="hint" data-en="AUTO · SCROLL / DRAG TO EXPLORE" data-ar="تلقائي · مرّر أو اسحب للاستكشاف">SCROLL / DRAG TO EXPLORE</div></div></div><section id="panel" class="panel" role="dialog" aria-modal="true" aria-hidden="true"><div class="sheet"><button class="close" id="close" aria-label="Close">×</button><div id="content"></div></div></section><div id="announce" class="sr" aria-live="polite"></div></main><script>function softwareLens(source,out){
  const ctx=out.getContext('2d'); if(!ctx)return null; source.after(out);source.style.opacity='0';let map=null,red=null,blue=null,buffer=null,key='';
  const smooth=(a,b,x)=>{let t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
@@ -234,11 +234,11 @@ $('panel').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const nodes=[.
   const canvas=document.getElementById('brand-particles'),button=canvas?.parentElement;
   if(!canvas||!button)return;
   const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return;
-  const mq=matchMedia('(prefers-reduced-motion: reduce)'),N=640,TAU=Math.PI*2;
+  const mq=matchMedia('(prefers-reduced-motion: reduce)'),N=1120,TAU=Math.PI*2;
   let seed=73021;function random(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
   const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
   const mix=(a,b,t)=>a+(b-a)*t;
-  const pts=Array.from({length:N},()=>({u:random(),v:random(),w:random(),phase:random()*TAU,sz:.55+random()*.65,tint:Math.floor(random()*5)}));
+  const pts=Array.from({length:N},()=>({u:random(),v:random(),w:random(),phase:random()*TAU,sz:.28+Math.pow(random(),2)*.85,tint:Math.floor(random()*5),delay:random(),glint:random()<.14}));
   const lerp3=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)];
   const edges=[],lo=-.62,hi=.62,bottom=-.72,top=.42;
   for(const y of [bottom,top])for(let k=0;k<4;k++){const a=k*TAU/4+Math.PI/4,b=(k+1)*TAU/4+Math.PI/4;edges.push([[Math.cos(a)*.88,y,Math.sin(a)*.88],[Math.cos(b)*.88,y,Math.sin(b)*.88]])}
@@ -252,7 +252,12 @@ $('panel').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const nodes=[.
   function ribbon(p){const t=p.u*TAU,r=.68+.22*Math.cos(3*t),tw=p.v*TAU,th=.09+(p.w-.5)*.045;return [(r+th*Math.cos(tw))*Math.cos(2*t),.53*Math.sin(3*t)+th*Math.sin(tw),(r+th*Math.cos(tw))*Math.sin(2*t)]}
   function spark(p){const t=p.u*TAU,r=.22+.7*Math.pow(Math.abs(Math.cos(2*t)),7);return [r*Math.cos(t)+(p.v-.5)*.08,r*Math.sin(t)+(p.w-.5)*.08,.14*Math.sin(p.phase)]}
   function cloud(p){const y=2*p.u-1,a=p.v*TAU,r=Math.sqrt(Math.max(0,1-y*y))*(.7+.3*p.w);return [r*Math.cos(a),y*(.72+.25*p.w),r*Math.sin(a)]}
-  let shapes=[pts.map(spark),pts.map(gift),pts.map(ribbon)],cloudPoints=pts.map(cloud);
+  function orbit(p){const t=p.u*TAU,a=p.v*TAU,r=.71+.11*Math.cos(a),ring=Math.floor(p.w*3),tilt=ring*TAU/3;
+    const x=r*Math.cos(t),y=r*Math.sin(t),z=.075*Math.sin(a);return [x,y*Math.cos(tilt)-z*Math.sin(tilt),y*Math.sin(tilt)+z*Math.cos(tilt)]}
+  function bloom(p){const t=p.u*TAU,k=Math.floor(p.v*6),a=k*TAU/6,rad=.40+.42*Math.cos(t),lift=.30*Math.sin(t);return [rad*Math.cos(a)+lift*Math.sin(a),rad*Math.sin(a)-lift*Math.cos(a),.28*Math.sin(t)+(p.w-.5)*.08]}
+  let shapes=[pts.map(spark),pts.map(gift),pts.map(ribbon),pts.map(orbit),pts.map(bloom)],cloudPoints=pts.map(cloud);
+  const SHAPE_TIME=5.8;
+  const projected=Array.from({length:N},()=>({x:0,y:0,z:0,r:1,tint:0,phase:0,glint:false})),mobileProjected=Array.from({length:320},()=>({x:0,y:0,z:0,r:1,tint:0,phase:0,glint:false}));
   // Sample the real brand mark, retaining the procedural spark if no usable mask exists.
   let logoPending=null;
   const logo=new Image();logo.onload=()=>{
@@ -278,29 +283,46 @@ $('panel').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const nodes=[.
   const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
   let colors=palettes[0].map(rgb),colorsFrom=colors,colorsTo=colors,colorT=1,lastActive=-1;
   let width=0,height=0,px=0,py=0,tx=0,ty=0,clock=0,prev=performance.now(),lastPaint=0,raf=0,dirty=true,visible=false;
-  function resize(){const r=canvas.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);width=r.width;height=r.height;visible=width>0&&height>0;if(visible){canvas.width=Math.max(1,Math.round(width*dpr));canvas.height=Math.max(1,Math.round(height*dpr));ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);dirty=true;paint(true)}}
+  let renderInterval=16.2,cost=0,frames=0,spriteKey='',sprites=[],halo=null;
+  function rebuildSprites(){const key=colors.map(c=>c.map(v=>Math.round(v/12)*12).join(',')).join(';');if(key===spriteKey)return;spriteKey=key;
+    sprites=key.split(';').map(col=>{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');const grad=g.createRadialGradient(16,16,0,16,16,16);grad.addColorStop(0,'rgba(255,248,238,.98)');grad.addColorStop(.16,'rgba('+col+',.98)');grad.addColorStop(.38,'rgba('+col+',.30)');grad.addColorStop(1,'rgba('+col+',0)');g.fillStyle=grad;g.fillRect(0,0,32,32);return c;});}
+  function makeHalo(){halo=ctx.createRadialGradient(width/2,height/2,0,width/2,height/2,Math.min(width,height)*.49);halo.addColorStop(0,'rgba(224,157,180,.065)');halo.addColorStop(.5,'rgba(214,143,120,.018)');halo.addColorStop(1,'rgba(214,143,120,0)');}
+  function resize(){const r=canvas.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);width=r.width;height=r.height;visible=width>0&&height>0;if(visible){canvas.width=Math.max(1,Math.round(width*dpr));canvas.height=Math.max(1,Math.round(height*dpr));ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);makeHalo();dirty=true;paint(true)}}
   function paint(force=false){
     if(!visible||!width||!height)return;
     if(!force&&!dirty)return;
     const active=window.rawnak?.active??0;
-    if(active!==lastActive){lastActive=active;colorsFrom=colors.map(c=>c.slice());colorsTo=palettes[active%palettes.length].map(rgb);colorT=0;}
-    if(logoPending&&(mq.matches||clock<.08||Math.floor(clock/5.6)%3!==0)){shapes[0]=logoPending;logoPending=null}
-    const phase=mq.matches?0:clock/5.6,idx=Math.floor(phase)%3,f=phase%1,next=(idx+1)%3;
-    const a=shapes[idx],b=shapes[next],out=smooth((f-.48)/.20),into=smooth((f-.70)/.29);
-    const angle=(mq.matches?0:Math.sin(clock*.42)*.34)+px*.30,tilt=(idx===1?-.20:.02)+py*.18,ca=Math.cos(angle),sa=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt);
-    const scale=Math.min(width,height)*.405,centerX=width/2,centerY=height/2+Math.sin(clock*.9)*1.2;
-    const list=[];const count=width<60?260:N;
-    for(let i=0;i<count;i++){const p=pts[i],A=a[i],B=b[i],C=cloudPoints[i],burst=out*(1-into);
-      let x=mix(mix(A[0],C[0],out),B[0],into),y=mix(mix(A[1],C[1],out),B[1],into),z=mix(mix(A[2],C[2],out),B[2],into);
-      if(!mq.matches){const t=clock*1.5+p.phase;x+=Math.sin(t)*(.012+.12*burst);y+=Math.cos(t*.84)*(.012+.12*burst);z+=Math.sin(t*.72)*.07*burst;}
+    if(active!==lastActive){lastActive=active;colorsFrom=colors.map(c=>c.slice());colorsTo=palettes[active%palettes.length].map(rgb);colorT=0;if(mq.matches){colors=colorsTo;colorT=1;}}
+    if(logoPending&&(mq.matches||clock<.08||([1,2,3].includes(Math.floor(clock/SHAPE_TIME)%shapes.length)))){shapes[0]=logoPending;logoPending=null;}
+    const phase=mq.matches?0:clock/SHAPE_TIME,idx=Math.floor(phase)%shapes.length,f=phase%1,next=(idx+1)%shapes.length;
+    const a=shapes[idx],b=shapes[next],m=smooth((f-.43)/.56),sculpt=(m>0?Math.sin(Math.PI*m):0);
+    const baseYaw=[0,.58,1.15,.75,.15],baseTilt=[0,-.28,.16,.28,.06];
+    const angle=mix(baseYaw[idx],baseYaw[next],m)+(mq.matches?0:Math.sin(clock*.52)*.22)+px*.43;
+    const tilt=mix(baseTilt[idx],baseTilt[next],m)+py*.28,ca=Math.cos(angle),sa=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt);
+    const scale=Math.min(width,height)*.36,centerX=width/2,centerY=height/2+Math.sin(clock*.85)*1.5;
+    const list=width<60?mobileProjected:projected,count=list.length;
+    for(let i=0;i<count;i++){const p=pts[i],A=a[i],B=b[i],C=cloudPoints[i],q=smooth((f-.43-p.delay*.085)/.47),burst=Math.sin(Math.PI*q),vortex=burst*(1.45+p.w*.85);
+      let x=mix(A[0],B[0],q),y=mix(A[1],B[1],q),z=mix(A[2],B[2],q);
+      // Follow a curved trajectory rather than collapsing into a random clump.
+      const cv=Math.cos(vortex),sv=Math.sin(vortex),xx=x*cv-z*sv,zz=x*sv+z*cv;
+      x=mix(xx,C[0]*1.16,burst*.47);z=mix(zz,C[2]*1.16,burst*.47);y=mix(y,C[1]*1.12,burst*.48);
+      if(!mq.matches){const t=clock*1.2+p.phase;x+=Math.sin(t)*(.009+.10*burst);y+=Math.cos(t*.84)*(.009+.10*burst);z+=Math.sin(t*.72)*.06*burst;}
+      const radial=Math.hypot(x-px*.7,y+py*.7),push=Math.max(0,1-radial/.62)*.11*Math.min(1,Math.hypot(px,py));x+=(x-px*.7)*push;y+=(y+py*.7)*push;
       const X=x*ca+z*sa,Z=-x*sa+z*ca,Y=y*ct-Z*st,depth=y*st+Z*ct,persp=3.6/(3.6-depth);
-      list.push({x:centerX+X*scale*persp,y:centerY-Y*scale*persp,z:depth,r:p.sz*persp*(width<60?.72:1),tint:p.tint,phase:p.phase});
+      const o=list[i];o.x=centerX+X*scale*persp;o.y=centerY-Y*scale*persp;o.z=depth;o.r=p.sz*persp*(width<60?.72:1);o.tint=p.tint;o.phase=p.phase;o.glint=p.glint;
     }
     list.sort((a,b)=>a.z-b.z);
     ctx.clearRect(0,0,width,height);
-    const glow=ctx.createRadialGradient(centerX,centerY,0,centerX,centerY,scale*1.15);glow.addColorStop(0,'rgba(245,174,146,.075)');glow.addColorStop(1,'rgba(245,174,146,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,width,height);
-    const col=colors.map(c=>c.map(Math.round).join(','));
-    for(const p of list){const alpha=Math.max(.25,Math.min(.96,.62+p.z*.27+.12*Math.sin(clock*1.9+p.phase)));ctx.fillStyle='rgba('+col[p.tint]+','+alpha.toFixed(2)+')';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.fill();}
+    if(halo){ctx.fillStyle=halo;ctx.fillRect(0,0,width,height)}
+    rebuildSprites();ctx.globalCompositeOperation='lighter';
+    for(const p of list){
+      const pulse=.82+.18*Math.sin(clock*1.7+p.phase),alpha=Math.max(.18,Math.min(.86,(.47+p.z*.22)*pulse));
+      const size=Math.max(1.1,p.r*(p.glint?5.2:3.0))*(1+sculpt*.12);
+      ctx.globalAlpha=alpha;ctx.drawImage(sprites[p.tint],p.x-size/2,p.y-size/2,size,size);
+    }
+    // A few orbiting sparks give the form a sense of depth, without a hard outer frame.
+    if(width>=60&&!mq.matches){for(let k=0;k<24;k++){const a=clock*.34+k*TAU/24,r=scale*(1.20+.09*Math.sin(k*3.3+clock)),z=Math.sin(a);ctx.globalAlpha=(.11+.13*(z+1)/2)*(1-.35*sculpt);const size=2.2+(k%3)*.55;ctx.drawImage(sprites[k%5],centerX+Math.cos(a)*r-size/2,centerY+Math.sin(a)*r*.64-size/2,size,size);}}
+    ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
     button.classList.add('ready');dirty=false;
   }
   function tick(now){raf=requestAnimationFrame(tick);const dt=Math.min(.05,Math.max(0,(now-prev)/1000));prev=now;
@@ -308,7 +330,7 @@ $('panel').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const nodes=[.
     if(running){clock+=dt;px+=(tx-px)*(1-Math.exp(-dt*5));py+=(ty-py)*(1-Math.exp(-dt*5));dirty=true;}
     if(colorT<1&&!mq.matches){colorT=Math.min(1,colorT+dt/1.15);colors=colorsFrom.map((c,i)=>c.map((v,j)=>mix(v,colorsTo[i][j],smooth(colorT))));dirty=true;}
     if((window.rawnak?.active??0)!==lastActive){dirty=true;if(mq.matches){colors=palettes[(window.rawnak?.active??0)%palettes.length].map(rgb);}}
-    if(now-lastPaint>=32||mq.matches&&dirty){lastPaint=now;paint();}
+    if(now-lastPaint>=renderInterval||mq.matches&&dirty){lastPaint=now;if(dirty){const t=performance.now();paint();cost=cost*.92+(performance.now()-t)*.08;if(++frames%60===0)renderInterval=cost>5.5?32:cost<3.5?16.2:renderInterval;}}
   }
   button.addEventListener('pointermove',e=>{const r=button.getBoundingClientRect();tx=(e.clientX-r.left)/r.width*2-1;ty=(e.clientY-r.top)/r.height*2-1});
   button.addEventListener('pointerleave',()=>{tx=ty=0});
