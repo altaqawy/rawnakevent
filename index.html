@@ -267,12 +267,16 @@ $('panel').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const nodes=[.
   let shapes=[pts.map(spark),pts.map(gift),pts.map(ribbon),pts.map(orbit),pts.map(bloom)],cloudPoints=pts.map(cloud);
   const SHAPE_TIME=5.8;
   // Screen-facing eye contours and open-centre irises: readable even at icon size.
-  const eyePoints=pts.map(p=>{const side=p.u<.5?-1:1,t=p.u*2%1*TAU,c=side*.59;
-    if(p.v<.55){const u=Math.cos(t);return [c+.46*u,.29*Math.sin(t)*(1-.32*Math.abs(u))+(p.w-.5)*.026,0,0];}
-    if(p.v<.91){const a=t,r=.117+p.w*.064;return [c+Math.cos(a)*r,Math.sin(a)*r,.08,1];}
-    const a=t,r=.021+.026*p.w;return [c-.055+Math.cos(a)*r,.085+Math.sin(a)*r,.12,1];
+  const eyePoints=pts.map(p=>{
+    const side=p.u<.5?-1:1,t=p.u*2%1*TAU,c=side*.56;
+    // Large, soft, rounded eyes; open lids, generous irises and two catchlights.
+    if(p.v<.49){const r=.97+.045*p.w;return [c+.405*Math.cos(t)*r,.47*Math.sin(t)*r,.012,0,side,0];}
+    if(p.v<.57){const r=Math.sqrt(p.w);return [c+.35*Math.cos(t)*r,.41*Math.sin(t)*r,0,0,side,1];}
+    if(p.v<.87){const r=.118+.085*Math.sqrt(p.w);return [c+Math.cos(t)*r,.025+Math.sin(t)*r,.10,1,side,2];}
+    if(p.v<.965){const r=.049*Math.sqrt(p.w);return [c-.060+Math.cos(t)*r,.126+Math.sin(t)*r,.15,1,side,3];}
+    const r=.021*Math.sqrt(p.w);return [c+.073+Math.cos(t)*r,-.058+Math.sin(t)*r,.14,1,side,3];
   });
-  let pointer=null,proximity=0,eyeMix=0,lookX=0,lookY=0,dragEnergy=0,dragDirection=0,burstAge=10,lastInput=performance.now(),interactive={card:-1,drag:0},eyeClock=0;
+  let pointer=null,proximity=0,eyeMix=0,lookX=0,lookY=0,dragEnergy=0,dragDirection=0,burstAge=10,lastInput=performance.now(),interactive={card:-1,drag:0},eyeClock=0,curiosity=0,hoverAge=0;
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   const follow=(a,b,dt,speed)=>mix(a,b,1-Math.exp(-dt*speed));
   const energyStart=()=>{if(!mq.matches){burstAge=0;dirty=true;lastInput=performance.now();}};
@@ -327,7 +331,10 @@ $('panel').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const nodes=[.
     const baseYaw=[0,.58,1.15,.75,.15],baseTilt=[0,-.28,.16,.28,.06];
     const angle=mix(baseYaw[idx],baseYaw[next],m)+(mq.matches?0:Math.sin(clock*.52)*.22)+px*.43;
     const tilt=mix(baseTilt[idx],baseTilt[next],m)+py*.28,ca=Math.cos(angle),sa=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt);
-    const scale=Math.min(width,height)*.36,centerX=width/2,centerY=height/2+Math.sin(clock*.85)*1.5*(1-eyeMix);const eyeScale=Math.min(width*.43,height*.41),blinkPhase=eyeClock%4.9,blink=1-.91*Math.max(0,1-Math.abs(blinkPhase-4.45)/.16),wave=Math.sin(Math.PI*Math.min(1,burstAge/1.05)),breath=1+.035*Math.sin(clock*1.4);
+    const scale=Math.min(width,height)*.36,centerX=width/2,centerY=height/2+Math.sin(clock*.85)*1.5*(1-eyeMix);const eyeScale=Math.min(width*.445,height*.47),blinkPhase=eyeClock%5.35;
+    const lidPulse=(t,center,duration)=>smooth(1-Math.abs(t-center)/duration);
+    const blink=1-.93*Math.max(lidPulse(blinkPhase,4.61,.15),lidPulse(blinkPhase,4.96,.13)*.75,lidPulse(eyeClock,.56,.13)*.90);
+    const expression=1+.12*curiosity+.045*Math.sin(eyeClock*1.8),wave=Math.sin(Math.PI*Math.min(1,burstAge/1.05)),breath=1+.035*Math.sin(clock*1.4);
     const list=width<60?mobileProjected:projected,count=list.length;
     for(let i=0;i<count;i++){const p=pts[i],A=a[i],B=b[i],C=cloudPoints[i],q=smooth((f-.43-p.delay*.085)/.47),burst=Math.sin(Math.PI*q),vortex=burst*(1.45+p.w*.85);
       let x=mix(A[0],B[0],q),y=mix(A[1],B[1],q),z=mix(A[2],B[2],q);
@@ -337,22 +344,24 @@ $('panel').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const nodes=[.
       if(!mq.matches){const t=clock*1.2+p.phase;x+=Math.sin(t)*(.009+.10*burst);y+=Math.cos(t*.84)*(.009+.10*burst);z+=Math.sin(t*.72)*.06*burst;}
       x*=breath;y*=breath;z*=breath;const dragWarp=dragEnergy*(1-eyeMix);x=x*(1+.36*dragWarp)+dragDirection*.17*dragWarp*Math.sin(p.phase);y*=1-.18*dragWarp;const radius=Math.hypot(x,y,z)||.001;x+=x/radius*wave*.34;y+=y/radius*wave*.34;z+=z/radius*wave*.30;
       const X=x*ca+z*sa,Z=-x*sa+z*ca,Y=y*ct-Z*st,depth=y*st+Z*ct,persp=3.6/(3.6-depth);
-      const E=eyePoints[i],iris=E[3],eyex=(E[0]+iris*lookX*.13)*eyeScale,eyey=-(E[1]+iris*lookY*.09)*eyeScale*blink;
+      const E=eyePoints[i],iris=E[3],side=E[4],kind=E[5];
+      const eyeOpen=blink*expression*(1+side*lookX*.035),eyeTilt=lookX*.065;
+      const eyex=(E[0]+iris*lookX*.145)*eyeScale,eyey=-(E[1]+iris*lookY*.115)*eyeScale*eyeOpen + side*eyeTilt*eyeScale;
       let sx=mix(X*scale*persp,eyex,eyeMix),sy=mix(-Y*scale*persp,eyey,eyeMix);
       // Cursor-centred field begins outside the orb and smoothly repels and curls particles.
       const mx=px*width*.5,my=py*height*.5,dx=sx-mx,dy=sy-my,d=Math.hypot(dx,dy),field=proximity*Math.max(0,1-d/(Math.min(width,height)*.68))*(1-eyeMix);
       const norm=Math.max(5,d),swirl=field*.36,force=field*field*Math.min(width,height)*.22;
       sx+=dx/norm*force-dy*swirl;sy+=dy/norm*force+dx*swirl;
-      const o=list[i];o.x=centerX+sx;o.y=centerY+sy;o.z=mix(depth,E[2],eyeMix)+field*.3;o.r=p.sz*persp*(width<60?.72:1)*(1+field*.45);o.tint=p.tint;o.phase=p.phase;o.glint=p.glint;o.field=field;o.iris=iris;
+      const o=list[i];o.x=centerX+sx;o.y=centerY+sy;o.z=mix(depth,E[2],eyeMix)+field*.3;o.r=p.sz*persp*(width<60?.72:1)*(1+field*.45);o.tint=p.tint;o.phase=p.phase;o.glint=p.glint;o.field=field;o.iris=iris;o.eyeKind=kind;
     }
     list.sort((a,b)=>a.z-b.z);
     ctx.clearRect(0,0,width,height);
     if(halo){ctx.fillStyle=halo;ctx.fillRect(0,0,width,height)}
     rebuildSprites();ctx.globalCompositeOperation='lighter';
     for(const p of list){
-      const pulse=.82+.18*Math.sin(clock*1.7+p.phase),alpha=clamp((.47+p.z*.22)*pulse+p.field*.28+eyeMix*(p.iris?.16:.08)+wave*.12,.15,.95);
-      const size=Math.max(1.1,p.r*(p.glint?5.2:3.0))*(1+sculpt*.12+p.field*.35+wave*.18)*(1-eyeMix*.20);
-      ctx.globalAlpha=alpha;ctx.drawImage(sprites[p.tint],p.x-size/2,p.y-size/2,size,size);
+      const pulse=.82+.18*Math.sin(clock*1.7+p.phase),baseAlpha=clamp((.47+p.z*.22)*pulse+p.field*.28+wave*.12,.15,.95),eyeAlpha=[.60,.075,.72,.94][p.eyeKind] * (p.iris?Math.min(1,blink*2.5):1),alpha=mix(baseAlpha,eyeAlpha,eyeMix);
+      const size=Math.max(1.1,p.r*(p.glint?5.2:3.0))*(1+sculpt*.12+p.field*.35+wave*.18)*mix(1,p.eyeKind===3?1.15:p.eyeKind===1?.75:.79,eyeMix);
+      ctx.globalAlpha=alpha;const tint=eyeMix>.7?(p.eyeKind===3?4:p.eyeKind===2?1:p.tint):p.tint;ctx.drawImage(sprites[tint],p.x-size/2,p.y-size/2,size,size);
     }
     // A few orbiting sparks give the form a sense of depth, without a hard outer frame.
     if(width>=60&&!mq.matches){for(let k=0;k<24;k++){const a=clock*.34+Math.sin(clock*1.3)*proximity*.9+k*TAU/24,r=scale*(1.20+.09*Math.sin(k*3.3+clock)),z=Math.sin(a);ctx.globalAlpha=(.11+.13*(z+1)/2)*(1-.35*sculpt)*(1-eyeMix*.91);const size=2.2+(k%3)*.55;ctx.drawImage(sprites[k%5],centerX+Math.cos(a)*r-size/2,centerY+Math.sin(a)*r*.64-size/2,size,size);}}
@@ -372,11 +381,13 @@ $('panel').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const nodes=[.
       px=follow(px,nextSense.near>0?nextSense.x:0,dt,7);py=follow(py,nextSense.near>0?nextSense.y:0,dt,7);
       dragEnergy=follow(dragEnergy,Math.min(1,Math.abs(nextSense.drag)/3),dt,6);
       dragDirection=follow(dragDirection,Math.sign(nextSense.drag),dt,6);
+      if(nextSense.card>=0){hoverAge=previousCard===nextSense.card?hoverAge+dt:0;}else hoverAge=0;
+      curiosity=follow(curiosity,nextSense.card>=0?Math.exp(-hoverAge/1.5):0,dt,5);
       if(eyeMix>.02)eyeClock+=dt;else eyeClock=0;
       if(burstAge<1.05)burstAge+=dt;
       if(running){const sleepy=now-lastInput>26000&&nextSense.card<0&&nextSense.near<.02;clock+=dt*(sleepy?.22:1)*(1-eyeMix*.94);dirty=true;}
       if(Math.abs(oldEye-eyeMix)>.0001||Math.abs(oldNear-proximity)>.0001||burstAge<1.06)dirty=true;
-    }else if(mq.matches){eyeMix=nextSense.card>=0?1:0;lookX=nextSense.gx;lookY=nextSense.gy;proximity=0;burstAge=10;dirty=dirty||previousCard!==nextSense.card;}
+    }else if(mq.matches){eyeMix=nextSense.card>=0?1:0;lookX=nextSense.gx;lookY=nextSense.gy;proximity=0;curiosity=0;eyeClock=0;burstAge=10;dirty=dirty||previousCard!==nextSense.card;}
     else if(burstAge<1.05){burstAge=10;dirty=true;}
     if(previousCard!==nextSense.card)dirty=true;
     if(colorT<1&&!mq.matches){colorT=Math.min(1,colorT+dt/1.15);colors=colorsFrom.map((c,i)=>c.map((v,j)=>mix(v,colorsTo[i][j],smooth(colorT))));dirty=true;}
