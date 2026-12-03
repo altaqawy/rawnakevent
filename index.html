@@ -435,10 +435,10 @@ $('panel').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const nodes=[.
   function trigger(kind){castIndex=kind;castStart=clock;lastCast=clock;dirty=true;}
   function tick(now){
     requestAnimationFrame(tick);const dt=clamp((now-prev)/1000,0,.05);prev=now;if(!visible||document.hidden)return;
-    if(touchUntil&&now>touchUntil){touchUntil=0;pointer=null;}
+    if(touchUntil&&now>touchUntil&&!touchActive){touchUntil=0;pointer=null;}
     const r=render(now),running=!reduced.matches&&(window.rawnak?.autoplay??true);
     if(!mobile()||reduced.matches){press=null;charge=0;island=0;trail=[];portal=0;}
-    if(mobile()&&running){charge=follow(charge,press?clamp((now-press.t-180)/850,0,1):0,dt,press?12:8);if(press&&now-press.t>=420&&!press.long){press.long=true;buzz(12);}
+    if(mobile()&&running){charge=follow(charge,press&&!press.cancel?clamp((now-press.t-180)/850,0,1):0,dt,press&&!press.cancel?12:8);if(press&&!press.cancel&&now-press.t>=420&&!press.long){press.long=true;buzz(12);}
       const targetX=tiltEnabled?tiltX*11:0,targetY=tiltEnabled?tiltY*9:0;velX+=(targetX-shiftX)*dt*36;velY+=(targetY-shiftY)*dt*36;velX*=Math.exp(-dt*8);velY*=Math.exp(-dt*8);shiftX=clamp(shiftX+velX*dt,-15,15);shiftY=clamp(shiftY+velY*dt,-12,12);
       swipe=follow(swipe,Math.min(1,Math.abs(r.drag)/3),dt,7);island=follow(island,r.card>=0||Math.abs(r.drag)>.35?1:0,dt,6);portal=follow(portal,0,dt,3.6);
     }else{shiftX=shiftY=velX=velY=0;charge=0;}
@@ -464,9 +464,9 @@ $('panel').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const nodes=[.
   window.addEventListener('pointerdown',e=>{input();if(e.pointerType==='touch'){touchActive=true;touchId=e.pointerId;pointer={x:e.clientX,y:e.clientY};touchUntil=performance.now()+1300;}},{passive:true});
   function endTouch(e){if(e.pointerId===touchId){touchActive=false;touchId=null;touchUntil=performance.now()+550;}}window.addEventListener('pointerup',endTouch,{passive:true});window.addEventListener('pointercancel',endTouch,{passive:true});
   window.addEventListener('keydown',input);window.addEventListener('wheel',input,{passive:true});
-  document.addEventListener('pointerout',e=>{if(!e.relatedTarget)pointer=null;});window.addEventListener('blur',()=>{pointer=null;});
+  document.addEventListener('pointerout',e=>{if(!e.relatedTarget)pointer=null;});window.addEventListener('blur',()=>{pointer=null;touchActive=false;touchId=null;press=null;clearTimeout(tapTimer);lastTap=-1000;dirty=true;});
   button.addEventListener('pointerdown',e=>{if(reduced.matches)return;
-    if(mobile()&&e.pointerType==='touch'){if(!e.isPrimary)return;press={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),long:false,cancel:false};flight=null;flightAlpha=0;dirty=true;try{button.setPointerCapture(e.pointerId);}catch(_){};return;}
+    if(mobile()&&e.pointerType==='touch'){if(!e.isPrimary)return;clearTimeout(tapTimer);press={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),long:false,cancel:false};flight=null;flightAlpha=0;dirty=true;try{button.setPointerCapture(e.pointerId);}catch(_){};return;}
     flashStart=clock;trigger(window.rawnak?.active??4);flight=null;flightAlpha=0;dirty=true;
   },{passive:true});
   function finishPress(e,cancelled){if(!press||press.id!==e.pointerId)return;const p=press;press=null;const now=performance.now();suppressClickUntil=now+700;
