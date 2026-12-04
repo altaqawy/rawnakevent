@@ -190,33 +190,26 @@ void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.0
 const items=[{"en": "The Athlete", "ar": "عالم الرياضة", "sub": "Give them their passion", "sa": "أهدِهم شغفهم", "src": "assets/media-02.jpg", "desc": "For the person who loves sport: footballs, athletic shoes, basketballs, tennis equipment and more. Real 3D assets from the sports collection.", "da": "هدايا لعشاق الرياضة حسب اهتماماتهم: كرات القدم والأحذية الرياضية وأدوات السلة والتنس وغيرها.", "tags": ["Football", "Sports gear", "Training"], "verticalSrc": "assets/media-03.jpg"},{"en": "Occasions", "ar": "تنظيم المناسبات", "sub": "Celebrations", "sa": "المناسبات", "src": "assets/media-04.jpg", "desc": "Engagements, weddings, newborns, graduations and Eid. Decor, hospitality and activities without music.", "da": "الخطوبات والأفراح والمواليد والتخرج والأعياد، تنسيق وديكور وضيافة وأنشطة بدون موسيقى.", "tags": ["Weddings & engagements", "Family celebrations", "Event coordination"], "verticalSrc": "assets/media-05.jpg"}, {"en": "Passions & careers", "ar": "الهوايات والمهن", "sub": "Beyond ordinary", "sa": "أبعد من المعتاد", "src": "assets/media-06.jpg", "desc": "Books, professional tools, creative hobbies and equipment selected for real interests.", "da": "كتب وأدوات مهنية ومعدات وهوايات، بناءً على احتياجات الشخص وشغفه.", "tags": ["Career gifts", "Hobby equipment", "Dream Builder"], "verticalSrc": "assets/media-07.jpg"}, {"en": "Experiences", "ar": "التجارب", "sub": "Make a memory", "sa": "اصنع ذكرى", "src": "assets/media-08.jpg", "desc": "Creative workshops, family activities and memorable experiences designed around the occasion.", "da": "ورش وتجارب عائلية وأنشطة للأطفال ولحظات مصممة حسب المناسبة.", "tags": ["Kids World", "Creation Lab", "Memory Studio"], "verticalSrc": "assets/media-09.jpg"}, {"en": "Custom made", "ar": "تصنيع حسب الطلب", "sub": "Handmade", "sa": "صناعة يدوية", "src": "assets/media-10.jpg", "desc": "Custom designs, Egyptian craftsmanship, personal details and special packaging.", "da": "تصميم وتصنيع حسب الطلب بالتعاون مع الحرفيين، وتخصيص الألوان والأسماء والتغليف.", "tags": ["Personalisation", "Handmade", "Design approval"], "verticalSrc": "assets/media-11.jpg"}, {"en": "DIY kits", "ar": "بوكسات اصنعها بنفسك", "sub": "Create it", "sa": "اصنعها", "src": "assets/media-12.jpg", "desc": "Creative boxes and tools for making something meaningful yourself.", "da": "بوكسات وأدوات فنية وحرفية للتجربة وصناعة هدية بنفسك.", "tags": ["DIY boxes", "Creative supplies", "Little Makers"], "verticalSrc": "assets/media-13.jpg"}, {"en": "Invitations", "ar": "الدعوات الرقمية", "sub": "Your story", "sa": "قصتك", "src": "assets/media-14.jpg", "desc": "Personal digital invitations and occasion stationery with a coordinated identity.", "da": "دعوات رقمية وتفاصيل مطبوعة وهوية بصرية متناسقة للمناسبة.", "tags": ["Digital invitations", "Event stationery", "Personal design"], "verticalSrc": "assets/media-15.jpg"}, {"en": "Personal gifts", "ar": "هدايا شخصية", "sub": "Gift finding", "sa": "اختيار الهدية", "src": "", "desc": "Gifts built around the recipient, their interests, dreams and your budget.", "da": "هدايا جاهزة أو مختارة حسب شخصية المستلم واهتماماته وأحلامه والميزانية.", "tags": ["Gift Finder", "Build Your Box", "Secret Wishlist"], "verticalSrc": ""}, {"en": "Corporate", "ar": "هدايا المؤسسات", "sub": "Business & teams", "sa": "الشركات", "src": "", "desc": "Custom gifting, recognition, corporate occasions and branded kits.", "da": "هدايا مخصصة للموظفين والعملاء والشركاء وتجهيز فعاليات المؤسسات.", "tags": ["Corporate gifts", "Recognition", "Business events"], "verticalSrc": ""}, {"en": "Special sourcing", "ar": "توريد متخصص", "sub": "Big dreams", "sa": "أحلام كبيرة", "src": "", "desc": "Find specialist equipment and high-value gifts, from safety gear to dream purchases, by request.", "da": "البحث والتوريد لهدايا متخصصة وعالية القيمة، من معدات الأمان حتى هدايا الأحلام حسب الطلب.", "tags": ["Specialist tools", "Safety gear", "High-value sourcing"], "verticalSrc": ""}];
 const $=id=>document.getElementById(id),canvas=$('ribbon'),ctx=canvas.getContext('2d'),N=7,mod=(a,b)=>(a%b+b)%b;let lang='en',target=0,pos=0,active=0,drag=null,hit=[],w=1,h=1,dpr=1,step=250,selected=-1,panelType='',lastFocus=null,settle=0,paused=false,lastAction=performance.now(),lastDraw=NaN,lastLang="",lastSize="",lastReady=-1;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const verticalImages=items.slice(0,N).map(i=>{let im=new Image();im.src=i.verticalSrc;return im});const images=items.slice(0,N).map(i=>{let im=new Image();im.src=i.src;return im});
-/* Editorial photo refresh. Retain local originals until CORS-safe replacement images
-   have decoded; never let a remote failure break the WebGL gallery. */
-const editorialPhotos={
-  1:{id:'1791394550126-bb4fa4ad7b2e',credit:'Adam Bounou',source:'https://unsplash.com/photos/LRjV-QSetcE'},
-  2:{id:'1743385779534-f53c018c21f5',credit:'Kelly Sikkema',source:'https://unsplash.com/photos/wl2qQ2JHMXA'},
-  3:{id:'1781389004999-d1a7e41639c5',credit:'Sebastian Monroy',source:'https://unsplash.com/photos/OloJS1Eo0B4'},
-  4:{id:'1625552186152-668cd2f0b707',credit:'Olivia Bollen',source:'https://unsplash.com/photos/ayUGdxRvjV4'},
-  5:{id:'1771555739342-94a08cacb227',credit:'Truong Tuyet Ly',source:'https://unsplash.com/photos/ZdiT2z7KXrE'},
-  6:{id:'1632610992723-82d7c212f6d7',credit:'Fiona Murray-deGraaff',source:'https://unsplash.com/photos/a0BlHWem6l0'}
-};
+/* Natural editorial collection: six approved, locally hosted WebP artworks.
+   Preserve the original local media until each new image is ready.
+   The portrait gallery rotates its drawing context clockwise; pre-rotate textures back. */
+const editorialPhotos=["assets/natural/occasion.webp","assets/natural/hobbies.webp","assets/natural/experiences.webp","assets/natural/gifts.webp","assets/natural/diy.webp","assets/natural/invitations.webp"];
 function loadEditorialPhotos(){
-  for(const [key,photo] of Object.entries(editorialPhotos)){
-    const i=Number(key);if(!items[i]||i>=N)continue;
-    const im=new Image();im.crossOrigin='anonymous';im.decoding='async';
+  editorialPhotos.forEach((src,k)=>{
+    const i=k+1;if(!items[i]||i>=N)return;
+    const im=new Image();im.decoding='async';
     im.onload=()=>{
       try{
-        const square=document.createElement('canvas'),size=Math.min(1100,im.naturalWidth,im.naturalHeight);if(size<1)return;
+        const square=document.createElement('canvas'),size=Math.min(1000,im.naturalWidth,im.naturalHeight);if(size<1)return;
         square.width=square.height=size;const c=square.getContext('2d');if(!c)return;
         const side=Math.min(im.naturalWidth,im.naturalHeight);
         c.translate(size/2,size/2);c.rotate(-Math.PI/2);c.drawImage(im,(im.naturalWidth-side)/2,(im.naturalHeight-side)/2,side,side,-size/2,-size/2,size,size);
-        // Access one pixel before using either image, so CORS failures cannot taint WebGL.
-        c.getImageData(0,0,1,1);square.complete=true;square.naturalWidth=size;square.naturalHeight=size;
-        images[i]=im;verticalImages[i]=square;items[i].src=im.src;items[i].photoCredit=photo.credit;items[i].photoSource=photo.source;lastDraw=NaN;
+        square.complete=true;square.naturalWidth=size;square.naturalHeight=size;
+        images[i]=im;verticalImages[i]=square;items[i].src=src;items[i].verticalSrc=src;lastDraw=NaN;
       }catch(_){/* Original local images remain available. */}
     };
-    im.src='https://images.unsplash.com/photo-'+photo.id+'?auto=format&fit=max&w=1400&q=85';
-  }
+    im.src=src;
+  });
 }
 if(document.readyState==='complete')setTimeout(loadEditorialPhotos,0);else window.addEventListener('load',loadEditorialPhotos,{once:true});
 if(document.fonts){Promise.allSettled([document.fonts.load('500 12px "IBM Plex Sans Arabic"','العوالم المميزة'),document.fonts.load('500 12px Inter'),document.fonts.load('400 32px "Instrument Serif"'),document.fonts.load('500 28px "Reem Kufi"','رونق')]).then(()=>{window.rawnakFontEpoch=(window.rawnakFontEpoch||0)+1;lastDraw=NaN;});}
